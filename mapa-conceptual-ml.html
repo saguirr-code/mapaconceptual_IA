@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mapa Conceptual · Fundamentos de Machine Learning</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#060c1a;color:#e2e8f0;font-family:'Outfit',system-ui,sans-serif;min-height:100vh}
+header{text-align:center;padding:2rem 1rem 0.5rem}
+header h1{font-size:clamp(1.3rem,3vw,2rem);font-weight:700;color:#fff;letter-spacing:-0.03em}
+header h1 span{color:#4a90d9;font-weight:300}
+header p{font-size:0.82rem;color:#4a5568;margin-top:0.3rem;letter-spacing:0.05em;text-transform:uppercase}
+#legend{display:flex;justify-content:center;gap:1.5rem;flex-wrap:wrap;padding:1rem 1rem 0}
+.leg{display:flex;align-items:center;gap:0.5rem;font-size:0.78rem;color:#8892a4;cursor:pointer;transition:color .2s}
+.leg:hover{color:#e2e8f0}
+.leg-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+#map-wrap{display:flex;justify-content:center;padding:0 0.5rem}
+svg{display:block;width:100%;max-width:960px;height:auto}
+.link{fill:none}
+.node circle{transition:r .15s,stroke-width .15s}
+.node.clickable{cursor:pointer}
+.node.clickable:hover circle{stroke-width:3.5!important}
+#detail{max-width:860px;margin:0 auto;padding:0.5rem 1.5rem 3rem}
+.d-card{background:#0f1c35;border-radius:14px;border:1px solid rgba(255,255,255,0.06);padding:1.75rem;margin-top:0.5rem;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.d-card h2{font-size:1.15rem;font-weight:700;margin-bottom:1.5rem}
+.d-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.25rem}
+.d-section{background:rgba(255,255,255,0.025);border-radius:10px;padding:1rem}
+.d-section h3{font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#5a6a7e;margin-bottom:0.75rem}
+.d-section p{font-size:0.85rem;line-height:1.7;color:#cbd5e1}
+.d-section ul{list-style:none}
+.d-section li{font-size:0.82rem;color:#cbd5e1;padding:0.3rem 0 0.3rem 0.85rem;border-left:2px solid;margin-bottom:0.2rem;line-height:1.55}
+footer{text-align:center;padding:1.5rem;font-size:0.72rem;color:#1e2d3d}
+.close-btn{float:right;background:none;border:1px solid rgba(255,255,255,0.1);color:#8892a4;border-radius:6px;padding:0.25rem 0.75rem;font-size:0.75rem;cursor:pointer;font-family:inherit;transition:all .2s}
+.close-btn:hover{border-color:rgba(255,255,255,0.3);color:#e2e8f0}
+</style>
+</head>
+<body>
+<header>
+  <h1>Machine Learning <span>&amp; Redes Neuronales</span></h1>
+  <p>Mapa Conceptual · Maestría en Inteligencia Artificial · Módulo: Fundamentos de ML</p>
+</header>
+<div id="legend"></div>
+<div id="map-wrap"><svg id="map"></svg></div>
+<div id="detail"></div>
+<footer>Fuentes: IBM Docs · AWS Neural Networks · interactivechaos.com · iaarbook.github.io · inteligencia-artificial.dev</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script>
+const TOPICS = [
+  {
+    id:"intro", color:"#3b9eff",
+    label:["Introducción","al ML"],
+    leaves:["Definición","Supervisado","No supervisado","Por refuerzo","Aplicaciones"],
+    detail:{
+      title:"Introducción al Machine Learning",
+      sections:[
+        {h:"¿Qué es ML?",p:"Subcampo de la IA que permite a los sistemas aprender y mejorar automáticamente a partir de datos sin ser programados explícitamente (Arthur Samuel, 1959). Busca identificar patrones y tomar decisiones con mínima intervención humana."},
+        {h:"Supervisado",ul:["Aprende con datos etiquetados (input → label)","Tareas: clasificación y regresión","Ejemplos: detección de spam, predicción de precios","Algoritmos: Regresión lineal, SVM, RNA, Random Forest"]},
+        {h:"No supervisado",ul:["Sin etiquetas — descubre patrones propios","Tareas: clustering, reducción de dimensionalidad","Ejemplos: segmentación de clientes, detección de anomalías","Algoritmos: K-Means, PCA, Autoencoders"]},
+        {h:"Por refuerzo",ul:["Aprende por recompensas y penalizaciones","Un agente interactúa con un entorno dinámico","Ejemplos: videojuegos, robótica, trading algorítmico","Algoritmos: Q-Learning, Deep Q-Network (DQN)"]},
+        {h:"Aplicaciones principales",ul:["Visión por computadora: reconocimiento facial, objetos","Procesamiento de lenguaje natural: chatbots, traducción","Sistemas de recomendación: Netflix, Spotify, Amazon","Diagnóstico médico: análisis de imágenes clínicas (radiología)","Finanzas: detección de fraude, predicción de mercados"]}
+      ]
+    }
+  },
+  {
+    id:"rna", color:"#a855f7",
+    label:["Redes Neuronales","Artificiales (RNA)"],
+    leaves:["Definición","Relación con IA","Inspiración biológica","Historia"],
+    detail:{
+      title:"Redes Neuronales Artificiales (RNA)",
+      sections:[
+        {h:"¿Qué son las RNA?",p:"Modelos computacionales inspirados en la estructura y funcionamiento del cerebro biológico. Compuestas por nodos interconectados (neuronas artificiales) que procesan información de forma paralela y distribuida mediante capas de transformación."},
+        {h:"Relación con la IA",ul:["Jerarquía: IA ⊃ Machine Learning ⊃ Deep Learning","Las RNA son el núcleo del Deep Learning","Son un subcampo del ML que usa arquitecturas multicapa","Permiten aprender representaciones jerárquicas de los datos","A más capas → mayor capacidad de abstracción"]},
+        {h:"Inspiración biológica",ul:["Imitan las neuronas del cerebro humano (~86 mil millones)","Las dendritas = entradas ponderadas (pesos sinápticos)","El soma = función de suma y activación","El axón = salida de la neurona artificial","Las sinapsis = pesos que se ajustan con el aprendizaje"]},
+        {h:"Hitos históricos",ul:["1943: McCulloch & Pitts — primera neurona artificial","1958: Rosenblatt — Perceptrón simple trainable","1986: Rumelhart, Hinton — Backpropagation","1998: LeCun — ConvNets para reconocimiento de dígitos","2006: Hinton — Deep Belief Networks (renacimiento DL)","2012: AlexNet — revolución en ImageNet (8 capas, GPU)"]}
+      ]
+    }
+  },
+  {
+    id:"caract", color:"#f59e0b",
+    label:["Características","de las RNA"],
+    leaves:["Ventajas","Desventajas","Errores comunes"],
+    detail:{
+      title:"Características de las RNA",
+      sections:[
+        {h:"✓ Ventajas",ul:["Alta capacidad de generalización para datos no vistos","Aprenden representaciones complejas y no lineales automáticamente","Robustez ante datos ruidosos o parcialmente incompletos","Aplicables a múltiples dominios (imagen, texto, audio, tabular)","Mejoran continuamente su rendimiento con más datos","Capacidad de paralelización en hardware moderno (GPU/TPU)"]},
+        {h:"✗ Desventajas",ul:["Baja interpretabilidad — modelo de 'caja negra' (black box)","Requieren grandes volúmenes de datos etiquetados","Alto costo computacional: necesitan GPU/TPU especializados","Hiperparámetros difíciles de ajustar (arquitectura, LR, batch)","Propensas al sobreajuste sin técnicas de regularización","Tiempo de entrenamiento elevado para modelos grandes"]},
+        {h:"⚠ Errores comunes",ul:["Overfitting (sobreajuste): memoriza, no generaliza → usar Dropout, L2","Underfitting (subajuste): modelo demasiado simple → añadir capas","Vanishing gradient: gradientes → 0 en capas profundas → usar ReLU, BatchNorm","Exploding gradient: gradientes crecen exponencialmente → Gradient Clipping","Data leakage: info del test contamina el train → pipeline correcto","Desbalance de clases: red sesgada → oversampling, class weights"]}
+      ]
+    }
+  },
+  {
+    id:"clasif", color:"#10b981",
+    label:["Clasificación","de las RNA"],
+    leaves:["Aprox. funciones","Clustering","Predicción","Clasificación"],
+    detail:{
+      title:"Clasificación de las RNA por Tarea",
+      sections:[
+        {h:"Aproximación de funciones (Regresión)",ul:["Predicen valores numéricos continuos","La salida es un número real (sin activación o lineal)","Ejemplos: predicción de precios, demanda energética, temperatura","Métrica: MAE, RMSE, R²","Arquitecturas: MLP, CNN con salida lineal"]},
+        {h:"Clustering (No supervisado)",ul:["Agrupan datos sin etiquetas en grupos naturales","Descubren estructura oculta en los datos","Ejemplos: segmentación de clientes, compresión de datos","Arquitecturas: Autoencoders, SOM (Self-Organizing Maps)","Métrica: Silhouette Score, Inercia (WCSS)"]},
+        {h:"Predicción (Series de tiempo)",ul:["Modelan dependencias temporales en secuencias","Predicen el siguiente valor dado el historial","Ejemplos: forecasting de ventas, precios de acciones, clima","Arquitecturas: LSTM, GRU, Transformer, TCN","Métrica: MAPE, RMSE, SMAPE"]},
+        {h:"Clasificación (Supervisado)",ul:["Asignan inputs a clases discretas predefinidas","Salida: probabilidades por clase (Softmax) o binaria (Sigmoid)","Ejemplos: diagnóstico médico, reconocimiento de imágenes, spam","Arquitecturas: MLP, CNN (imágenes), RNN/Transformer (texto)","Métrica: Accuracy, F1-Score, AUC-ROC"]}
+      ]
+    }
+  },
+  {
+    id:"fund", color:"#ef4444",
+    label:["Fundamentos","de las RNA"],
+    leaves:["Neurona artificial","Pesos y bias","Activación","Capas","Entrenamiento"],
+    detail:{
+      title:"Fundamentos Estructurales de las RNA",
+      sections:[
+        {h:"Neurona artificial",p:"Unidad básica de procesamiento. Recibe múltiples entradas (x₁, x₂... xₙ), las pondera con los pesos (w₁, w₂... wₙ), suma el resultado más el bias (b), y aplica una función de activación para producir una salida. Fórmula: y = f(Σ wᵢxᵢ + b)"},
+        {h:"Pesos sinápticos y Bias",ul:["Pesos (W): parámetros que determinan la importancia de cada entrada","Bias (b): término de desplazamiento que ajusta el umbral de activación","Se inicializan aleatoriamente (Xavier, He initialization)","Se actualizan iterativamente mediante Backpropagation + optimizador","Son los únicos parámetros que el modelo aprende durante el entrenamiento"]},
+        {h:"Funciones de activación",ul:["ReLU: f(x) = max(0, x) → más común en capas ocultas","Sigmoid: f(x) = 1/(1+e⁻ˣ) → clasificación binaria en la salida","Tanh: rango [-1,1] → redes recurrentes","Softmax: distribución de probabilidad → clasificación multiclase","Leaky ReLU: evita el problema de neuronas muertas (dead neurons)"]},
+        {h:"Estructura por capas",ul:["Capa de entrada: recibe los datos crudos (features del problema)","Capas ocultas (hidden layers): aprenden representaciones intermedias","Capa de salida: produce la predicción o clasificación final","Conexiones feedforward: la info fluye de entrada hacia salida","Deep Learning: redes con múltiples capas ocultas (>2)"]},
+        {h:"Proceso de entrenamiento",ul:["1. Forward pass: propagar los datos de entrada capa a capa","2. Calcular la pérdida (Loss) — MSE para regresión, Cross-Entropy para clasificación","3. Backward pass: calcular gradientes con Backpropagation","4. Actualizar pesos con optimizador (Adam, SGD, RMSprop)","5. Repetir por epochs hasta convergencia (Early Stopping)"]}
+      ]
+    }
+  }
+];
+
+// Build legend
+const legEl = document.getElementById("legend");
+TOPICS.forEach(t => {
+  const d = document.createElement("div");
+  d.className = "leg";
+  d.innerHTML = `<span class="leg-dot" style="background:${t.color}"></span><span>${t.label.join(" ")}</span>`;
+  d.onclick = () => { const node = document.querySelector(`[data-id="${t.id}"]`); if(node) node.dispatchEvent(new Event("click")); };
+  legEl.appendChild(d);
+});
+
+// D3 Tree
+const W=920, H=920;
+const svg = d3.select("#map").attr("viewBox",`0 0 ${W} ${H}`);
+const g = svg.append("g").attr("transform",`translate(${W/2},${H/2})`);
+
+// Build hierarchy data
+const hierData = {name:"Machine\nLearning", id:"root", children: TOPICS.map(t=>({
+  ...t, name:t.label.join("\n"),
+  children: t.leaves.map(l=>({name:l, parentId:t.id, leaf:true}))
+}))};
+
+const tree = d3.tree().size([2*Math.PI, 295])
+  .separation((a,b) => (a.parent===b.parent ? 1.25 : 2.8)/a.depth);
+
+const root = d3.hierarchy(hierData);
+tree(root);
+
+function rp(d){ return [d.y*Math.cos(d.x-Math.PI/2), d.y*Math.sin(d.x-Math.PI/2)]; }
+
+// Links
+g.selectAll(".link").data(root.links()).join("path").attr("class","link")
+  .attr("d", d3.linkRadial().angle(d=>d.x).radius(d=>d.y))
+  .attr("stroke", d=>{
+    const t1 = d.target.ancestors().find(a=>a.depth===1);
+    return t1 ? t1.data.color+"70" : "#334155";
+  })
+  .attr("stroke-width", d => d.source.depth===0 ? 2 : 1.1)
+  .attr("stroke-dasharray", d => d.source.depth===1 ? "4,3" : "none");
+
+// Root circle
+g.append("circle").attr("r",52).attr("fill","#0d1f3c").attr("stroke","#3b9eff").attr("stroke-width",2.5);
+g.append("text").attr("text-anchor","middle").attr("dy","-0.5em").attr("font-size","13px").attr("font-weight","700").attr("fill","#7ac0ff").attr("font-family","Outfit,sans-serif").text("Machine");
+g.append("text").attr("text-anchor","middle").attr("dy","0.9em").attr("font-size","13px").attr("font-weight","700").attr("fill","#7ac0ff").attr("font-family","Outfit,sans-serif").text("Learning");
+g.append("text").attr("text-anchor","middle").attr("dy","2.5em").attr("font-size","9px").attr("font-weight","400").attr("fill","#4a5568").attr("font-family","Outfit,sans-serif").text("Fundamentos");
+
+// Nodes
+const node = g.selectAll(".node").data(root.descendants().filter(d=>d.depth>0)).join("g")
+  .attr("class", d => "node"+(d.depth===1?" clickable":""))
+  .attr("transform", d => `translate(${rp(d)})`)
+  .attr("data-id", d => d.data.id||"");
+
+// Circles
+node.append("circle")
+  .attr("r", d => d.depth===1 ? 28 : 7)
+  .attr("fill", d => {
+    const c = d.depth===1 ? d.data.color : (d.ancestors().find(a=>a.depth===1)||{data:{color:"#4a5568"}}).data.color;
+    return c+(d.depth===1?"22":"35");
+  })
+  .attr("stroke", d => {
+    return (d.depth===1 ? d.data.color : (d.ancestors().find(a=>a.depth===1)||{data:{color:"#4a5568"}}).data.color);
+  })
+  .attr("stroke-width", d => d.depth===1 ? 2.2 : 1.5);
+
+// Main node labels (depth 1)
+node.filter(d=>d.depth===1).each(function(d){
+  const el = d3.select(this);
+  const right = d.x < Math.PI;
+  const anc = right ? "start" : "end";
+  const xoff = right ? 36 : -36;
+  const lines = d.data.label;
+  const color = d.data.color;
+  const t = el.append("text").attr("text-anchor",anc).attr("x",xoff).attr("fill",color).attr("font-family","Outfit,sans-serif").attr("font-weight","600");
+  lines.forEach((line,i)=>{
+    t.append("tspan").attr("x",xoff).attr("dy", i===0 ? `${-(lines.length-1)*0.65}em` : "1.3em").attr("font-size","11.5px").text(line);
+  });
+});
+
+// Leaf labels (depth 2)
+node.filter(d=>d.depth===2).each(function(d){
+  const el = d3.select(this);
+  const right = d.x < Math.PI;
+  const anc = right ? "start" : "end";
+  const xoff = right ? 13 : -13;
+  const color = (d.ancestors().find(a=>a.depth===1)||{data:{color:"#8892a4"}}).data.color;
+  el.append("text").attr("text-anchor",anc).attr("x",xoff).attr("dy","0.32em")
+    .attr("font-size","9px").attr("fill",color+"cc").attr("font-family","Outfit,sans-serif").text(d.data.name);
+});
+
+// Click
+node.filter(d=>d.depth===1).on("click",(evt,d)=>{
+  const topic = TOPICS.find(t=>t.id===d.data.id);
+  if(topic) showDetail(topic);
+});
+
+function showDetail(topic){
+  const det = topic.detail;
+  const li = c => `<li style="border-left-color:${topic.color}60">${c}</li>`;
+  let html = `<div class="d-card" style="border-color:${topic.color}30">
+    <button class="close-btn" onclick="document.getElementById('detail').innerHTML=''">✕ cerrar</button>
+    <h2 style="color:${topic.color}">${det.title}</h2>
+    <div class="d-grid">`;
+  det.sections.forEach(s=>{
+    html+=`<div class="d-section"><h3>${s.h}</h3>`;
+    if(s.p) html+=`<p>${s.p}</p>`;
+    if(s.ul) html+=`<ul>${s.ul.map(li).join("")}</ul>`;
+    html+=`</div>`;
+  });
+  html+=`</div></div>`;
+  document.getElementById("detail").innerHTML=html;
+  document.getElementById("detail").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+</script>
+</body>
+</html>
